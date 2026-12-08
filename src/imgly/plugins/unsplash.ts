@@ -319,11 +319,16 @@ export class UnsplashAssetSourcePlugin implements EditorPlugin {
 
     // Configure replace behavior to use Unsplash for image fills
     cesdk.ui.setReplaceAssetLibraryEntries(
-      ({ selectedBlocks, defaultEntryIds, replaceIntent }) => {
+      ({ selectedBlocks, fillType, defaultEntryIds, replaceIntent }) => {
+        // An image variable's library passes its fill type with no selected block.
+        const replacedFill =
+          fillType ??
+          (selectedBlocks.length === 1
+            ? selectedBlocks[0]?.fillType
+            : undefined);
         if (
           replaceIntent === 'fill' &&
-          selectedBlocks.length === 1 &&
-          selectedBlocks[0]?.fillType === '//ly.img.ubq/fill/image'
+          replacedFill === '//ly.img.ubq/fill/image'
         ) {
           return ['unsplash'];
         }
